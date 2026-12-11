@@ -1,17 +1,20 @@
 # UMAR Runner launch test.
-# Runs a build on an Android emulator, saves logcat, the crash buffer and two screenshots.
-# Put this file at .github/workflows/launch-test.yml in the repo, then Actions -> launch-test -> Run workflow.
+# Runs one build on an Android emulator, taps PLAY, captures a burst of in-game frames,
+# and saves logcat, the crash buffer and every screenshot.
+# Actions -> launch-test -> Run workflow, enter the release tag to test.
 name: launch-test
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: 'Release tag to test, for example v3.0.6'
+        required: true
+        default: 'v3.0.6'
 
 jobs:
   logcat:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        apk: [v3.0.5]
     steps:
       - name: Enable KVM
         run: |
@@ -21,11 +24,11 @@ jobs:
 
       - name: Download APK
         run: |
-          curl -sSL -o app.apk "https://github.com/animetamil33-art/umar-runner-builds/releases/download/${{ matrix.apk }}/UMAR_Runner_${{ matrix.apk }}.apk"
+          curl -sSL -o app.apk "https://github.com/animetamil33-art/umar-runner-builds/releases/download/${{ inputs.apk }}/UMAR_Runner_${{ inputs.apk }}.apk"
           ls -l app.apk
           sha256sum app.apk
 
-      - name: Boot emulator, install, launch, capture logcat
+      - name: Boot emulator, install, launch, tap PLAY, capture frames
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -39,26 +42,30 @@ jobs:
             adb logcat -c
             adb shell monkey -p com.umarrunner -c android.intent.category.LAUNCHER 1
             sleep 8
-            adb exec-out screencap -p > "shot8-${{ matrix.apk }}.png" || true
-            sleep 12
-            adb exec-out screencap -p > "shot20-${{ matrix.apk }}.png" || true
-            sleep 10
-            adb logcat -d > "logcat-${{ matrix.apk }}.txt"
-            adb logcat -b crash -d > "crash-${{ matrix.apk }}.txt"
+            adb exec-out screencap -p > "shot-0-title-${{ inputs.apk }}.png" || true
+            adb shell wm size
+            adb shell input tap 159 585
+            sleep 1
+            adb exec-out screencap -p > "shot-1-tap1s-${{ inputs.apk }}.png" || true
+            for i in 2 3 4 5 6 7; do
+              sleep 1
+              adb exec-out screencap -p > "shot-$i-tap${i}s-${{ inputs.apk }}.png" || true
+            done
+            adb logcat -d > "logcat-${{ inputs.apk }}.txt"
+            adb logcat -b crash -d > "crash-${{ inputs.apk }}.txt"
             echo "=== process alive? ==="
             adb shell pidof com.umarrunner || echo "PROCESS_GONE"
             echo "=== crash lines ==="
-            grep -nE "FATAL EXCEPTION|AndroidRuntime|VerifyError|NoSuchMethod|NoSuchField|ClassNotFound|Resources\\\$NotFound|UnsatisfiedLink|SIGSEGV|SIGABRT|abort|beginning of crash" "logcat-${{ matrix.apk }}.txt" | head -200
+            grep -nE "FATAL EXCEPTION|AndroidRuntime|VerifyError|NoSuchMethod|NoSuchField|ClassNotFound|Resources\\\$NotFound|UnsatisfiedLink|SIGSEGV|SIGABRT|abort|beginning of crash" "logcat-${{ inputs.apk }}.txt" | head -200
             echo "=== end ==="
 
-      - name: Upload logcat
+      - name: Upload logcat and frames
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logcat-${{ matrix.apk }}
+          name: logcat-${{ inputs.apk }}
           path: |
-            logcat-${{ matrix.apk }}.txt
-            crash-${{ matrix.apk }}.txt
-            shot8-${{ matrix.apk }}.png
-            shot20-${{ matrix.apk }}.png
+            logcat-${{ inputs.apk }}.txt
+            crash-${{ inputs.apk }}.txt
+            shot-*.png
           if-no-files-found: warn
