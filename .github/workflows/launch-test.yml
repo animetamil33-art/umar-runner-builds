@@ -1,5 +1,5 @@
 # UMAR Runner launch test.
-# Runs v3.0.1 (crashes on the phone) and v3.0.2 (control) on an Android emulator and saves logcat.
+# Runs a build on an Android emulator, saves logcat, the crash buffer and two screenshots.
 # Put this file at .github/workflows/launch-test.yml in the repo, then Actions -> launch-test -> Run workflow.
 name: launch-test
 
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        apk: [v3.0.1, v3.0.2, v3.0.3, v3.0.4]
+        apk: [v3.0.5]
     steps:
       - name: Enable KVM
         run: |
@@ -38,7 +38,11 @@ jobs:
             adb install -r app.apk
             adb logcat -c
             adb shell monkey -p com.umarrunner -c android.intent.category.LAUNCHER 1
-            sleep 30
+            sleep 8
+            adb exec-out screencap -p > "shot8-${{ matrix.apk }}.png" || true
+            sleep 12
+            adb exec-out screencap -p > "shot20-${{ matrix.apk }}.png" || true
+            sleep 10
             adb logcat -d > "logcat-${{ matrix.apk }}.txt"
             adb logcat -b crash -d > "crash-${{ matrix.apk }}.txt"
             echo "=== process alive? ==="
@@ -55,4 +59,6 @@ jobs:
           path: |
             logcat-${{ matrix.apk }}.txt
             crash-${{ matrix.apk }}.txt
+            shot8-${{ matrix.apk }}.png
+            shot20-${{ matrix.apk }}.png
           if-no-files-found: warn
