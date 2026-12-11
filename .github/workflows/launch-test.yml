@@ -1,0 +1,58 @@
+# UMAR Runner launch test.
+# Runs v3.0.1 (crashes on the phone) and v3.0.2 (control) on an Android emulator and saves logcat.
+# Put this file at .github/workflows/launch-test.yml in the repo, then Actions -> launch-test -> Run workflow.
+name: launch-test
+
+on: workflow_dispatch
+
+jobs:
+  logcat:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        apk: [v3.0.1, v3.0.2, v3.0.3, v3.0.4]
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Download APK
+        run: |
+          curl -sSL -o app.apk "https://github.com/animetamil33-art/umar-runner-builds/releases/download/${{ matrix.apk }}/UMAR_Runner_${{ matrix.apk }}.apk"
+          ls -l app.apk
+          sha256sum app.apk
+
+      - name: Boot emulator, install, launch, capture logcat
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set +e
+            adb install -r app.apk
+            adb logcat -c
+            adb shell monkey -p com.umarrunner -c android.intent.category.LAUNCHER 1
+            sleep 30
+            adb logcat -d > "logcat-${{ matrix.apk }}.txt"
+            adb logcat -b crash -d > "crash-${{ matrix.apk }}.txt"
+            echo "=== process alive? ==="
+            adb shell pidof com.umarrunner || echo "PROCESS_GONE"
+            echo "=== crash lines ==="
+            grep -nE "FATAL EXCEPTION|AndroidRuntime|VerifyError|NoSuchMethod|NoSuchField|ClassNotFound|Resources\\\$NotFound|UnsatisfiedLink|SIGSEGV|SIGABRT|abort|beginning of crash" "logcat-${{ matrix.apk }}.txt" | head -200
+            echo "=== end ==="
+
+      - name: Upload logcat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logcat-${{ matrix.apk }}
+          path: |
+            logcat-${{ matrix.apk }}.txt
+            crash-${{ matrix.apk }}.txt
+          if-no-files-found: warn
