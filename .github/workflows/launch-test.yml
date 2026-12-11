@@ -89,6 +89,7 @@ jobs:
             adb exec-out screencap -p > "shot-21-t42s-${{ inputs.apk }}.png" || true
             sleep 2
             adb exec-out screencap -p > "shot-22-t44s-${{ inputs.apk }}.png" || true
+            adb logcat -d -s UMARDBG > umardbg.txt
             adb logcat -d > "logcat-${{ inputs.apk }}.txt"
             adb logcat -b crash -d > "crash-${{ inputs.apk }}.txt"
             echo "=== process alive? ==="
@@ -105,5 +106,6 @@ jobs:
           path: |
             logcat-${{ inputs.apk }}.txt
             crash-${{ inputs.apk }}.txt
+            umardbg.txt
             shot-*.png
           if-no-files-found: warn
