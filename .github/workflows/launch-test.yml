@@ -47,10 +47,18 @@ jobs:
             adb shell input tap 159 585
             sleep 1
             adb exec-out screencap -p > "shot-1-tap1s-${{ inputs.apk }}.png" || true
-            for i in 2 3 4 5 6 7; do
-              sleep 1
-              adb exec-out screencap -p > "shot-$i-tap${i}s-${{ inputs.apk }}.png" || true
-            done
+            sleep 1
+            adb exec-out screencap -p > "shot-2-tap2s-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-3-tap3s-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-4-tap4s-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-5-tap5s-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-6-tap6s-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-7-tap7s-${{ inputs.apk }}.png" || true
             adb logcat -d > "logcat-${{ inputs.apk }}.txt"
             adb logcat -b crash -d > "crash-${{ inputs.apk }}.txt"
             echo "=== process alive? ==="
