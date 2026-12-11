@@ -59,6 +59,14 @@ jobs:
             adb exec-out screencap -p > "shot-6-tap6s-${{ inputs.apk }}.png" || true
             sleep 1
             adb exec-out screencap -p > "shot-7-tap7s-${{ inputs.apk }}.png" || true
+            sleep 0.5
+            adb exec-out screencap -p > "shot-8-tap7_5s-${{ inputs.apk }}.png" || true
+            sleep 0.5
+            adb exec-out screencap -p > "shot-9-tap8s-${{ inputs.apk }}.png" || true
+            sleep 0.5
+            adb exec-out screencap -p > "shot-10-tap8_5s-${{ inputs.apk }}.png" || true
+            sleep 0.5
+            adb exec-out screencap -p > "shot-11-tap9s-${{ inputs.apk }}.png" || true
             adb logcat -d > "logcat-${{ inputs.apk }}.txt"
             adb logcat -b crash -d > "crash-${{ inputs.apk }}.txt"
             echo "=== process alive? ==="
