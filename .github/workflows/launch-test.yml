@@ -45,28 +45,50 @@ jobs:
             adb exec-out screencap -p > "shot-0-title-${{ inputs.apk }}.png" || true
             adb shell wm size
             adb shell input tap 159 585
-            sleep 1
-            adb exec-out screencap -p > "shot-1-tap1s-${{ inputs.apk }}.png" || true
-            sleep 1
-            adb exec-out screencap -p > "shot-2-tap2s-${{ inputs.apk }}.png" || true
-            sleep 1
-            adb exec-out screencap -p > "shot-3-tap3s-${{ inputs.apk }}.png" || true
-            sleep 1
-            adb exec-out screencap -p > "shot-4-tap4s-${{ inputs.apk }}.png" || true
-            sleep 1
-            adb exec-out screencap -p > "shot-5-tap5s-${{ inputs.apk }}.png" || true
-            sleep 1
-            adb exec-out screencap -p > "shot-6-tap6s-${{ inputs.apk }}.png" || true
-            sleep 1
-            adb exec-out screencap -p > "shot-7-tap7s-${{ inputs.apk }}.png" || true
-            sleep 0.5
-            adb exec-out screencap -p > "shot-8-tap7_5s-${{ inputs.apk }}.png" || true
-            sleep 0.5
-            adb exec-out screencap -p > "shot-9-tap8s-${{ inputs.apk }}.png" || true
-            sleep 0.5
-            adb exec-out screencap -p > "shot-10-tap8_5s-${{ inputs.apk }}.png" || true
-            sleep 0.5
-            adb exec-out screencap -p > "shot-11-tap9s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-01-t2s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-02-t4s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-03-t6s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-04-t8s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-05-t10s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-06-t12s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-07-t14s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-08-t16s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-09-t18s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-10-t20s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-11-t22s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-12-t24s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-13-t26s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-14-t28s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-15-t30s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-16-t32s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-17-t34s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-18-t36s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-19-t38s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-20-t40s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-21-t42s-${{ inputs.apk }}.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-22-t44s-${{ inputs.apk }}.png" || true
             adb logcat -d > "logcat-${{ inputs.apk }}.txt"
             adb logcat -b crash -d > "crash-${{ inputs.apk }}.txt"
             echo "=== process alive? ==="
