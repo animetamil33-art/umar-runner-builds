@@ -17,6 +17,10 @@ on:
         description: 'Optional release tag to install first (upgrade test). Empty means fresh install.'
         required: false
         default: ''
+      api:
+        description: 'Emulator API level. Use 29 for builds older than v3.0.'
+        required: false
+        default: '30'
 
 jobs:
   logcat:
@@ -37,7 +41,7 @@ jobs:
       - name: Boot emulator, install, launch, tap PLAY, capture frames
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ inputs.api }}
           target: default
           arch: x86_64
           disable-animations: true
@@ -52,9 +56,9 @@ jobs:
             adb install -r app.apk
             sleep 2
             adb logcat -d | grep -E "PACKAGE_(ADDED|REPLACED|REMOVED|CHANGED)" | tail -40 > "install-events.txt"
-            adb shell dumpsys package com.umarrunner | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|flags=" > "pkg-after.txt"
-            adb shell ls /data/data/com.umarrunner/shared_prefs > "prefs-after-list.txt" 2>&1
-            adb shell cat /data/data/com.umarrunner/shared_prefs/*.xml > "prefs-after.txt" 2>&1
+            adb shell dumpsys package com.umarrunner | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|flags=" > "pkg-after.txt" || true
+            adb shell ls /data/data/com.umarrunner/shared_prefs > "prefs-after-list.txt" 2>&1 || true
+            adb shell cat /data/data/com.umarrunner/shared_prefs/*.xml > "prefs-after.txt" 2>&1 || true
             adb logcat -c
             adb shell monkey -p com.umarrunner -c android.intent.category.LAUNCHER 1
             sleep 8
