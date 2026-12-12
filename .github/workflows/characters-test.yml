@@ -1,0 +1,141 @@
+# UMAR Runner characters-screen test.
+# Installs a base build (optional) then the build under test, walks the title screen,
+# opens Characters, backs out with the on-screen Back and with the Android back button,
+# then plays a short run. Saves every screenshot, logcat, the crash buffer and prefs.
+name: characters-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: 'Release tag to test, for example v3.4.6-check'
+        required: true
+        default: 'v3.4.6-check'
+      base:
+        description: 'Optional release tag to install first (upgrade test). Empty means fresh install.'
+        required: false
+        default: ''
+      api:
+        description: 'Emulator API level.'
+        required: false
+        default: '30'
+      x1:
+        description: 'Characters button tap X'
+        required: false
+        default: '40'
+      y1:
+        description: 'Characters button tap Y'
+        required: false
+        default: '232'
+      x2:
+        description: 'Roster Back button tap X'
+        required: false
+        default: '40'
+      y2:
+        description: 'Roster Back button tap Y'
+        required: false
+        default: '72'
+
+jobs:
+  roster:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Download APK
+        run: |
+          curl -sSL -o app.apk "https://github.com/animetamil33-art/umar-runner-builds/releases/download/${{ inputs.apk }}/UMAR_Runner_${{ inputs.apk }}.apk"
+          ls -l app.apk
+          sha256sum app.apk
+
+      - name: Boot emulator and walk the title, roster and back paths
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api }}
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set +e
+            adb root
+            adb wait-for-device
+            sleep 3
+            if [ -n "${{ inputs.base }}" ]; then curl -sSL -o base.apk "https://github.com/animetamil33-art/umar-runner-builds/releases/download/${{ inputs.base }}/UMAR_Runner_${{ inputs.base }}.apk"; sha256sum base.apk; adb logcat -c; adb install -r base.apk; sleep 2; adb logcat -d | grep -E "PACKAGE_(ADDED|REPLACED|REMOVED|CHANGED)" | tail -40 > "install-events-base.txt"; adb shell dumpsys package com.umarrunner | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|flags=" > "pkg-base.txt"; adb shell monkey -p com.umarrunner -c android.intent.category.LAUNCHER 1; sleep 10; adb exec-out screencap -p > "shot-base-menu.png" || true; adb shell input tap 159 585; sleep 40; adb exec-out screencap -p > "shot-base-end.png" || true; adb shell cat /data/data/com.umarrunner/shared_prefs/*.xml > "prefs-base-after-run.txt" 2>&1; adb shell am force-stop com.umarrunner; sleep 2; fi
+            adb logcat -c
+            adb install -r app.apk
+            sleep 2
+            adb logcat -d | grep -E "PACKAGE_(ADDED|REPLACED|REMOVED|CHANGED)" | tail -40 > "install-events.txt"
+            adb shell dumpsys package com.umarrunner | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|flags=" > "pkg-after.txt" || true
+            adb shell cat /data/data/com.umarrunner/shared_prefs/*.xml > "prefs-after.txt" 2>&1 || true
+            adb logcat -c
+            adb shell monkey -p com.umarrunner -c android.intent.category.LAUNCHER 1
+            sleep 8
+            adb exec-out screencap -p > "shot-title-a.png" || true
+            sleep 2
+            adb exec-out screencap -p > "shot-title-b.png" || true
+            adb shell input tap ${{ inputs.x1 }} ${{ inputs.y1 }}
+            sleep 3
+            adb exec-out screencap -p > "shot-char-a.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-char-b.png" || true
+            adb shell input tap ${{ inputs.x2 }} ${{ inputs.y2 }}
+            sleep 2
+            adb exec-out screencap -p > "shot-back-button.png" || true
+            adb shell input tap ${{ inputs.x1 }} ${{ inputs.y1 }}
+            sleep 3
+            adb exec-out screencap -p > "shot-char-c.png" || true
+            adb shell input keyevent 4
+            sleep 2
+            adb exec-out screencap -p > "shot-back-key.png" || true
+            adb shell input tap 159 585
+            sleep 1
+            adb exec-out screencap -p > "shot-play1.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-play2.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-play3.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-play4.png" || true
+            sleep 3
+            adb exec-out screencap -p > "shot-run1.png" || true
+            sleep 3
+            adb exec-out screencap -p > "shot-run2.png" || true
+            sleep 3
+            adb exec-out screencap -p > "shot-run3.png" || true
+            sleep 3
+            adb exec-out screencap -p > "shot-run4.png" || true
+            sleep 3
+            adb exec-out screencap -p > "shot-run5.png" || true
+            sleep 5
+            adb exec-out screencap -p > "shot-run6.png" || true
+            adb logcat -d -s UMARDBG > umardbg.txt
+            adb logcat -d > "logcat-${{ inputs.apk }}.txt"
+            adb logcat -b crash -d > "crash-${{ inputs.apk }}.txt"
+            echo "=== process alive? ==="
+            adb shell pidof com.umarrunner || echo "PROCESS_GONE"
+            echo "=== crash lines ==="
+            grep -nE "FATAL EXCEPTION|AndroidRuntime|VerifyError|NoSuchMethod|NoSuchField|ClassNotFound|UnsatisfiedLink|SIGSEGV|SIGABRT|beginning of crash" "logcat-${{ inputs.apk }}.txt" | head -200
+            echo "=== end ==="
+
+      - name: Upload everything
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roster-${{ inputs.apk }}
+          path: |
+            logcat-${{ inputs.apk }}.txt
+            crash-${{ inputs.apk }}.txt
+            umardbg.txt
+            install-events.txt
+            install-events-base.txt
+            pkg-after.txt
+            pkg-base.txt
+            prefs-after.txt
+            prefs-base-after-run.txt
+            shot-*.png
+          if-no-files-found: warn
