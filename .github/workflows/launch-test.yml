@@ -51,6 +51,14 @@ jobs:
             adb exec-out screencap -p > "shot-b4-$(date +%s%3N).png" || true
             adb exec-out screencap -p > "shot-b5-$(date +%s%3N).png" || true
             adb exec-out screencap -p > "shot-b6-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b7-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b8-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b9-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b10-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b11-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b12-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b13-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b14-$(date +%s%3N).png" || true
             sleep 2
             adb exec-out screencap -p > "shot-01-t2s-${{ inputs.apk }}.png" || true
             sleep 2
