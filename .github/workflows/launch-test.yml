@@ -45,6 +45,12 @@ jobs:
             adb exec-out screencap -p > "shot-0-title-${{ inputs.apk }}.png" || true
             adb shell wm size
             adb shell input tap 159 585
+            adb exec-out screencap -p > "shot-b1-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b2-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b3-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b4-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b5-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-b6-$(date +%s%3N).png" || true
             sleep 2
             adb exec-out screencap -p > "shot-01-t2s-${{ inputs.apk }}.png" || true
             sleep 2
