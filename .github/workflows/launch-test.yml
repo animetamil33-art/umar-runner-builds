@@ -63,6 +63,21 @@ jobs:
             adb exec-out screencap -p > "shot-01-t2s-${{ inputs.apk }}.png" || true
             sleep 2
             adb exec-out screencap -p > "shot-02-t4s-${{ inputs.apk }}.png" || true
+            adb shell input swipe 160 470 160 250 120
+            adb exec-out screencap -p > "shot-jump1-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-jump2-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-jump3-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-jump4-$(date +%s%3N).png" || true
+            sleep 1
+            adb shell input swipe 160 250 160 470 120
+            adb exec-out screencap -p > "shot-slide1-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-slide2-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-slide3-$(date +%s%3N).png" || true
+            sleep 1
+            adb shell input swipe 250 430 70 430 120
+            adb exec-out screencap -p > "shot-lane1-$(date +%s%3N).png" || true
+            adb exec-out screencap -p > "shot-lane2-$(date +%s%3N).png" || true
+            sleep 1
             sleep 2
             adb exec-out screencap -p > "shot-03-t6s-${{ inputs.apk }}.png" || true
             sleep 2
