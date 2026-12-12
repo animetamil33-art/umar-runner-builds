@@ -2,6 +2,8 @@
 # Runs one build on an Android emulator, taps PLAY, captures a burst of in-game frames,
 # and saves logcat, the crash buffer and every screenshot.
 # Actions -> launch-test -> Run workflow, enter the release tag to test.
+# Leave "base" empty for a fresh install. Set "base" to a release tag to install that
+# build first and then install the build under test over it, for an upgrade test.
 name: launch-test
 
 on:
@@ -11,6 +13,10 @@ on:
         description: 'Release tag to test, for example v3.0.6'
         required: true
         default: 'v3.0.6'
+      base:
+        description: 'Optional release tag to install first (upgrade test). Empty means fresh install.'
+        required: false
+        default: ''
 
 jobs:
   logcat:
@@ -38,7 +44,17 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             set +e
+            adb root
+            adb wait-for-device
+            sleep 3
+            if [ -n "${{ inputs.base }}" ]; then curl -sSL -o base.apk "https://github.com/animetamil33-art/umar-runner-builds/releases/download/${{ inputs.base }}/UMAR_Runner_${{ inputs.base }}.apk"; sha256sum base.apk; adb logcat -c; adb install -r base.apk; sleep 2; adb logcat -d | grep -E "PACKAGE_(ADDED|REPLACED|REMOVED|CHANGED)" | tail -40 > "install-events-base.txt"; adb shell dumpsys package com.umarrunner | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|flags=" > "pkg-base.txt"; adb shell ls /data/data/com.umarrunner/shared_prefs > "prefs-base-list.txt" 2>&1; adb shell cat /data/data/com.umarrunner/shared_prefs/*.xml > "prefs-base.txt" 2>&1; adb shell monkey -p com.umarrunner -c android.intent.category.LAUNCHER 1; sleep 10; adb exec-out screencap -p > "shot-base-0-menu.png" || true; adb shell input tap 159 585; sleep 45; adb exec-out screencap -p > "shot-base-1-end.png" || true; adb shell cat /data/data/com.umarrunner/shared_prefs/*.xml > "prefs-base-after-run.txt" 2>&1; adb shell am force-stop com.umarrunner; sleep 2; fi
+            adb logcat -c
             adb install -r app.apk
+            sleep 2
+            adb logcat -d | grep -E "PACKAGE_(ADDED|REPLACED|REMOVED|CHANGED)" | tail -40 > "install-events.txt"
+            adb shell dumpsys package com.umarrunner | grep -E "versionCode|versionName|firstInstallTime|lastUpdateTime|flags=" > "pkg-after.txt"
+            adb shell ls /data/data/com.umarrunner/shared_prefs > "prefs-after-list.txt" 2>&1
+            adb shell cat /data/data/com.umarrunner/shared_prefs/*.xml > "prefs-after.txt" 2>&1
             adb logcat -c
             adb shell monkey -p com.umarrunner -c android.intent.category.LAUNCHER 1
             sleep 8
@@ -60,9 +76,7 @@ jobs:
             adb exec-out screencap -p > "shot-b13-$(date +%s%3N).png" || true
             adb exec-out screencap -p > "shot-b14-$(date +%s%3N).png" || true
             sleep 2
-            adb exec-out screencap -p > "shot-01-t2s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-02-t4s-${{ inputs.apk }}.png" || true
+            adb exec-out screencap -p > "shot-01-${{ inputs.apk }}.png" || true
             adb shell input swipe 160 470 160 250 120
             adb exec-out screencap -p > "shot-jump1-$(date +%s%3N).png" || true
             adb exec-out screencap -p > "shot-jump2-$(date +%s%3N).png" || true
@@ -78,53 +92,105 @@ jobs:
             adb exec-out screencap -p > "shot-lane1-$(date +%s%3N).png" || true
             adb exec-out screencap -p > "shot-lane2-$(date +%s%3N).png" || true
             sleep 1
-            sleep 2
-            adb exec-out screencap -p > "shot-03-t6s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-04-t8s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-05-t10s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-06-t12s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-07-t14s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-08-t16s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-09-t18s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-10-t20s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-11-t22s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-12-t24s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-13-t26s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-14-t28s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-15-t30s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-16-t32s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-17-t34s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-18-t36s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-19-t38s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-20-t40s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-21-t42s-${{ inputs.apk }}.png" || true
-            sleep 2
-            adb exec-out screencap -p > "shot-22-t44s-${{ inputs.apk }}.png" || true
+            adb exec-out screencap -p > "shot-02-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-03-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-04-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-05-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-06-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-07-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-08-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-09-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-10-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-11-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-12-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-13-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-14-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-15-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-16-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-17-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-18-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-19-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-20-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-21-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-22-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-23-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-24-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-25-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-26-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-27-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-28-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-29-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-30-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-31-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-32-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-33-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-34-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-35-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-36-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-37-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-38-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-39-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-40-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-41-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-42-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-43-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-44-${{ inputs.apk }}.png" || true
+            sleep 1
+            adb exec-out screencap -p > "shot-45-${{ inputs.apk }}.png" || true
+            adb exec-out screencap -p > "shot-46-${{ inputs.apk }}.png" || true
+            adb exec-out screencap -p > "shot-47-${{ inputs.apk }}.png" || true
+            adb exec-out screencap -p > "shot-48-${{ inputs.apk }}.png" || true
+            adb exec-out screencap -p > "shot-49-${{ inputs.apk }}.png" || true
+            adb exec-out screencap -p > "shot-50-${{ inputs.apk }}.png" || true
             adb logcat -d -s UMARDBG > umardbg.txt
             adb logcat -d > "logcat-${{ inputs.apk }}.txt"
             adb logcat -b crash -d > "crash-${{ inputs.apk }}.txt"
             echo "=== process alive? ==="
             adb shell pidof com.umarrunner || echo "PROCESS_GONE"
             echo "=== crash lines ==="
-            grep -nE "FATAL EXCEPTION|AndroidRuntime|VerifyError|NoSuchMethod|NoSuchField|ClassNotFound|Resources\\\$NotFound|UnsatisfiedLink|SIGSEGV|SIGABRT|abort|beginning of crash" "logcat-${{ inputs.apk }}.txt" | head -200
+            grep -nE "FATAL EXCEPTION|AndroidRuntime|VerifyError|NoSuchMethod|NoSuchField|ClassNotFound|Resources\$NotFound|UnsatisfiedLink|SIGSEGV|SIGABRT|abort|beginning of crash" "logcat-${{ inputs.apk }}.txt" | head -200
             echo "=== end ==="
 
       - name: Upload logcat and frames
@@ -136,5 +202,14 @@ jobs:
             logcat-${{ inputs.apk }}.txt
             crash-${{ inputs.apk }}.txt
             umardbg.txt
+            install-events.txt
+            install-events-base.txt
+            pkg-after.txt
+            pkg-base.txt
+            prefs-after.txt
+            prefs-after-list.txt
+            prefs-base.txt
+            prefs-base-list.txt
+            prefs-base-after-run.txt
             shot-*.png
           if-no-files-found: warn
