@@ -27,7 +27,7 @@ HOLD_Y=430
 
 mkdir -p "$OUT"
 say() { echo "[coin-test] $*"; }
-shot() { adb exec-out screencap -p > "$OUT/$1" 2>/dev/null || say "screencap $1 failed"; }
+shot() { echo "$1 $(date +%s.%N)" >> "${TIMELINE:-$OUT/timeline.txt}"; adb exec-out screencap -p > "$OUT/$1" 2>/dev/null || say "screencap $1 failed"; }
 
 if [ -f "$APK_ARG" ]; then
   APK="$APK_ARG"
@@ -80,14 +80,18 @@ for i in $(seq 1 "$RUNS"); do
   shot "run$i-00-menu.png"
   prefs "run$i-prefs-before"
 
+  TIMELINE="$OUT/run$i-timeline.txt"
+  echo "tap $(date +%s.%N)" >> "$TIMELINE"
   adb shell input tap "$PLAY_X" "$PLAY_Y"
+  echo "tapdone $(date +%s.%N)" >> "$TIMELINE"
   sleep 1
 
   if [ "$i" -eq 1 ]; then
     # intro burst: no sleeps, so the frames land as fast as screencap allows from the
     # tap onward. This is the window that shows the cot scene, the get up, the walk and
-    # the white flash on a build that has an intro.
-    for f in $(seq 1 10); do
+    # the white flash on a build that has an intro. 24 frames, each stamped in
+    # run$i-timeline.txt so every frame has a real time offset from the tap.
+    for f in $(seq 1 24); do
       shot "run$i-i$(printf %02d "$f").png"
     done
     adb shell input swipe 70 430 250 430 120
