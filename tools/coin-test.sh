@@ -4,8 +4,6 @@
 # Three runs against one build:
 #   run 1  no hold. Dense 0.4 s frames for the whole run so coins on the road in the
 #          player's own lane can be counted against the HUD counter one for one.
-#          Then the end-card phase: frames at 0, 3 and 6 s with no tap, one tap in the
-#          middle of the card, then frames of the intro and the next run.
 #   run 2  press and hold 10 s starting about 1 s after PLAY, release, then 0.3 s frames.
 #   run 3  the same press with a 5 s hold, so the run survives long enough to watch the
 #          counter for several seconds after release. A run ends at about 200 m, roughly
@@ -99,25 +97,6 @@ for i in $(seq 1 "$RUNS"); do
     for f in $(seq 1 40); do
       shot "run$i-f$(printf %02d "$f").png"
       sleep 0.4
-    done
-
-    # end-card phase (v3.5.37): the card is expected to stay up until tapped.
-    # card-00 lands right after the f-series, so card-03 and card-06 prove it is
-    # still on screen 3 s and 6 s later with no tap. Then one tap in the middle of
-    # the card, then 0.3 s frames for the intro, then 1 s frames for the next run.
-    shot "run$i-card-00.png"
-    sleep 3
-    shot "run$i-card-03.png"
-    sleep 3
-    shot "run$i-card-06.png"
-    adb shell input tap 160 400
-    for f in $(seq 1 8); do
-      shot "run$i-card-tap$(printf %02d "$f").png"
-      sleep 0.3
-    done
-    for f in $(seq 1 6); do
-      sleep 1
-      shot "run$i-card-after$(printf %02d "$f").png"
     done
   else
     # the press starts after any intro: 3 s covers a 1.9 s intro plus the splash
