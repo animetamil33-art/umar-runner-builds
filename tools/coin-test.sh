@@ -4,8 +4,10 @@
 # Three runs against one build:
 #   run 1  no hold. Dense 0.4 s frames for the whole run so coins on the road in the
 #          player's own lane can be counted against the HUD counter one for one.
-#   run 2  press and hold 10 s starting 2 s after PLAY, release, then 0.3 s frames.
-#   run 3  same with a 12 s hold.
+#   run 2  press and hold 10 s starting about 1 s after PLAY, release, then 0.3 s frames.
+#   run 3  the same press with a 5 s hold, so the run survives long enough to watch the
+#          counter for several seconds after release. A run ends at about 200 m, roughly
+#          13-15 s, so a 10 s hold cannot leave a long window.
 # The hold starts early because the run ends at about 246 m, roughly 15-17 s in; a hold
 # started later lands on the end card and measures nothing.
 #
@@ -80,23 +82,24 @@ for i in $(seq 1 "$RUNS"); do
 
   adb shell input tap "$PLAY_X" "$PLAY_Y"
   sleep 1
-  adb shell input swipe 70 430 250 430 120
-  sleep 1
-  shot "run$i-01-lane.png"
 
   if [ "$i" -eq 1 ]; then
+    adb shell input swipe 70 430 250 430 120
+    sleep 1
+    shot "run$i-01-lane.png"
     # dense capture, no hold
     for f in $(seq 1 45); do
       shot "run$i-f$(printf %02d "$f").png"
       sleep 0.4
     done
   else
-    if [ "$i" -eq 2 ]; then HOLD_S=10; else HOLD_S=12; fi
-    say "hold ${HOLD_S}s"
+    shot "run$i-01-lane.png"
+    if [ "$i" -eq 2 ]; then HOLD_S=10; else HOLD_S=5; fi
+    say "hold ${HOLD_S}s starting right after PLAY"
     hold_down; HOLD_FALLBACK=$?
     sleep 5
     shot "run$i-02-hold5.png"
-    sleep $((HOLD_S - 5))
+    sleep $((HOLD_S - 7))
     shot "run$i-03-holdend.png"
     if [ "$HOLD_FALLBACK" -eq 0 ]; then
       adb shell input motionevent UP "$HOLD_X" "$HOLD_Y"
@@ -106,7 +109,7 @@ for i in $(seq 1 "$RUNS"); do
     fi
     prefs "run$i-prefs-release"
     shot "run$i-04-release.png"
-    for f in $(seq 1 18); do
+    for f in $(seq 1 30); do
       sleep 0.3
       shot "run$i-r$(printf %02d "$f").png"
     done
