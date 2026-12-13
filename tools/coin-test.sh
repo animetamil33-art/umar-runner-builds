@@ -84,15 +84,23 @@ for i in $(seq 1 "$RUNS"); do
   sleep 1
 
   if [ "$i" -eq 1 ]; then
+    # intro burst: no sleeps, so the frames land as fast as screencap allows from the
+    # tap onward. This is the window that shows the cot scene, the get up, the walk and
+    # the white flash on a build that has an intro.
+    for f in $(seq 1 10); do
+      shot "run$i-i$(printf %02d "$f").png"
+    done
     adb shell input swipe 70 430 250 430 120
     sleep 1
     shot "run$i-01-lane.png"
     # dense capture, no hold
-    for f in $(seq 1 45); do
+    for f in $(seq 1 40); do
       shot "run$i-f$(printf %02d "$f").png"
       sleep 0.4
     done
   else
+    # the press starts after any intro: 3 s covers a 1.9 s intro plus the splash
+    sleep 2
     shot "run$i-01-lane.png"
     if [ "$i" -eq 2 ]; then HOLD_S=10; else HOLD_S=5; fi
     say "hold ${HOLD_S}s starting right after PLAY"
