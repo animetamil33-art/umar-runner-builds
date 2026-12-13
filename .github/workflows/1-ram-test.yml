@@ -1,0 +1,48 @@
+name: Ram test
+on:
+  workflow_dispatch:
+    inputs:
+      apk:
+        default: v3.5.9
+      api:
+        default: "30"
+jobs:
+  ram:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Get apk
+        run: |
+          curl -sSL -o app.apk "https://github.com/animetamil33-art/umar-runner-builds/releases/download/${{ inputs.apk }}/UMAR_Runner_${{ inputs.apk }}.apk"
+          ls -l app.apk
+          sha256sum app.apk
+      - name: Ram
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api }}
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: false
+          script: |
+            adb install -r app.apk
+            adb logcat -c
+            adb shell monkey -p com.umarrunner -c android.intent.category.LAUNCHER 1
+            sleep 12
+            adb exec-out screencap -p > ram-000.png || true
+            adb shell input tap 159 585
+            for i in $(seq 1 110); do sleep 0.4; adb exec-out screencap -p > ram-$(printf %03d $i).png || true; done
+            adb logcat -d > full.txt
+            adb logcat -d -s UMARDBG > umardbg.txt
+            adb logcat -b crash -d > crash.txt
+            grep -n "O hit" full.txt | head -20 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ram
+          path: |
+            ram-*.png
+            full.txt
+            umardbg.txt
+            crash.txt
